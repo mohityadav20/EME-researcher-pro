@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "name": "EME-Researcher-Pro",
+  "description": "Educational tool for researching and analyzing Encrypted Media Extensions (EME).",
+  "version": "1.0.0",
+  "icons": {
+    "128": "icon.png"
+  },
+  "permissions": [
+    "webRequest",
+    "activeTab",
+    "storage",
+    "tabs",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "run_at": "document_start",
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "all_frames": true
+    }
+  ],
+  "action": {
+    "default_title": "Widevine Decrypter"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "inject.js",
+        "manifestauto.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}

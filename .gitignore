@@ -1,0 +1,40 @@
+# --- Folders to IGNORE completely ---
+firefox\ extention/
+Vinetrimmer-Playready-V1.0-main/
+downloads/
+vinetrimmer/
+
+# --- Sensitive Data (EME-Researcher-Pro) ---
+**/device.wvd
+**/*.wvd
+**/*.key
+**/*.pem
+**/*.p12
+EME-Researcher-Pro/manifestauto.js
+EME-Researcher-Pro/blockRules.conf
+EME-Researcher-Pro/selectRules.conf
+
+# --- Large Binaries ---
+**/*.exe
+**/*.dll
+**/*.so
+**/*.dylib
+
+# --- Downloaded Media ---
+**/*.mkv
+**/*.mp4
+**/*.m4a
+**/*.m4s
+**/*.mpd
+**/*.m3u8
+**/*.ts
+**/*.srt
+**/*.vtt
+
+# --- Build / System ---
+**/bin/
+**/obj/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

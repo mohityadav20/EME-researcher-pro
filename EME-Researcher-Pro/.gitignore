@@ -1,0 +1,28 @@
+# Private/Sensitive Data
+device.wvd
+*.wvd
+*.key
+*.pem
+*.p12
+
+# Downloaded Media
+*.mkv
+*.mp4
+*.m4a
+*.m4s
+*.mpd
+*.m3u8
+*.ts
+*.srt
+*.vtt
+
+# OS/IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Extension State (Local testing)
+manifestauto.js
+blockRules.conf
+selectRules.conf
