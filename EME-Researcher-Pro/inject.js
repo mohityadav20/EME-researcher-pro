@@ -48,3 +48,27 @@ MediaKeySession.prototype.update = function(response) {
         return result;
     }
 };
+
+// Deep Interception: Catch Fetch/XHR requests at the engine level
+const originalFetch = window.fetch;
+window.fetch = async function(...args) {
+    const url = args[0] instanceof Request ? args[0].url : args[0];
+    if (typeof url === 'string') {
+        const lower = url.toLowerCase();
+        if (lower.includes('.m3u8') || lower.includes('.mpd') || lower.includes('playlist')) {
+             document.dispatchEvent(new CustomEvent('manifest_found', { detail: url }));
+        }
+    }
+    return originalFetch.apply(this, args);
+};
+
+const originalXHR = window.XMLHttpRequest.prototype.open;
+window.XMLHttpRequest.prototype.open = function(method, url) {
+    if (typeof url === 'string') {
+        const lower = url.toLowerCase();
+        if (lower.includes('.m3u8') || lower.includes('.mpd') || lower.includes('playlist')) {
+             document.dispatchEvent(new CustomEvent('manifest_found', { detail: url }));
+        }
+    }
+    return originalXHR.apply(this, arguments);
+};

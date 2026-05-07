@@ -18,6 +18,11 @@ document.addEventListener('pssh', (e) => {
     },null);
 });
 
+//Send Manifest into background.js
+document.addEventListener('manifest_found', (e) => {
+    chrome.runtime.sendMessage({ type: "MANIFEST", text: e.detail });
+});
+
 //Send Clearkey into background.js
 document.addEventListener('clearkey', (e) => {
     chrome.runtime.sendMessage({
@@ -25,6 +30,18 @@ document.addEventListener('clearkey', (e) => {
         text: e.detail
     },null);
 });
+
+// Capture Manifests (MPD/M3U8) using the Performance API
+// This is much more reliable than background sniffing for some players
+const observer = new PerformanceObserver((list) => {
+    list.getEntries().forEach((entry) => {
+        const url = entry.name.toLowerCase();
+        if (url.includes('.m3u8') || url.includes('.mpd') || url.includes('playlist.m3u8')) {
+            chrome.runtime.sendMessage({ type: "MANIFEST", text: entry.name });
+        }
+    });
+});
+observer.observe({ entryTypes: ["resource"] });
 
 //Fetch from original origin
 chrome.runtime.onMessage.addListener(

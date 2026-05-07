@@ -2,7 +2,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <title>Widevine L3 Guessor 2024</title>
+  <title>EME-Researcher-Pro</title>
   <link rel="stylesheet" href="style.css">
   <script src="/libs/pyodide/pyodide.js"></script>
 </head>
@@ -10,6 +10,8 @@
 <body>
   <div id="toggleHistory">
     <a href="./history.html"><button>Show History</button></a>
+    <button id="clearAll">Clear All</button>
+    <button id="refreshPage" style="background-color: #0066cc; color: white;">Refresh Page</button>
     <br><br>
   </div>
   <div id="noEME">
@@ -26,11 +28,11 @@
       <input type="text" id="license" disabled />
       <input type="button" id="licenseButton" value="Select" /><br>
 
-      <label for="mpd">MPD URL</label>
+      <label for="mpd">Manifest URL (MPD/M3U8)</label>
       <input type="text" id="mpd" disabled />
       <input type="button" id="mpdButton" value="Select" /><br>
 
-      <label for="schemeSelect">Challenge scheme</label>
+      <label for="schemeSelect">Analysis Scheme</label>
       <select id="schemeSelect">
         <option value="AirtelXstream">Airtel Xstream</option>
         <option value="AppleTV">Apple TV+</option>
@@ -62,8 +64,16 @@
       <input type="button" id="guess" value="Guess!"><br>
 
       <label for="result">Result:</label><br>
-      <textarea id="result" rows="10" cols="50"></textarea>
+      <textarea id="result" rows="5" cols="50" placeholder="Keys will appear here..."></textarea>
 
+      <div id="downloadSection" style="margin-top: 15px; border-top: 1px solid #444; padding-top: 10px;">
+        <label for="binaryPath">Downloader Path (EXE)</label>
+        <input type="text" id="binaryPath" placeholder="D:\path\to\N_m3u8DL-RE.exe" style="width: 90%; margin-bottom: 10px;"/>
+        
+        <label for="downloadCommand">N_m3u8DL-RE Command</label>
+        <textarea id="downloadCommand" rows="5" cols="50" readonly placeholder="Command will be generated automatically..." style="width: 90%; font-family: monospace; font-size: 11px;"></textarea>
+        <input type="button" id="copyCommand" value="Copy Command" style="width: 50%; margin-top: 10px;"/>
+      </div>
     </form>
   </div>
   <div id="ckHome" class="hidden">
@@ -76,16 +86,13 @@
     <textarea id="ckResult" rows="10" cols="50"></textarea>
   </div>
   <div id="chooserContainer" class="hidden">
+    <input type="button" id="chooserBack" value="Back" style="width: 100px; margin-bottom: 10px;" />
     <input type="text" id="chooserSearch" placeholder="Search">
     <ul id="items"></ul>
   </div>
   <div id="editSchemeContainer" class="hidden">
     <textarea id="schemeCode" rows="10" cols="50"></textarea>
     <input type="button" id="editSchemeOK" value="OK" />
-  </div>
-  <div id="updateNotice" class="hidden">
-    Version =VER= update available!
-    <a href="https://github.com/FoxRefire/wvg/archive/=HASH=.zip">Download</a>
   </div>
 </body>
 <script src="./main.js" type="module"></script>

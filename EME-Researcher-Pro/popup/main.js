@@ -55,6 +55,63 @@ async function guess(){
     //All Done!
     document.body.style.cursor = "auto";
     document.getElementById("guess").disabled=false
+    
+    // Generate the download command automatically after guessing keys
+    generateDownloadCommand();
+}
+
+function generateDownloadCommand() {
+    const binary = document.getElementById('binaryPath').value || "N_m3u8DL-RE.exe";
+    const mpdUrl = document.getElementById('mpd').value;
+    const resultText = document.getElementById('result').value;
+    
+    if (!mpdUrl) {
+        document.getElementById('downloadCommand').value = "Please select an MPD URL first.";
+        return;
+    }
+
+    // Start with binary and URL (wrapped in quotes for safety)
+    let command = `& "${binary}" "${mpdUrl}"`;
+
+    // Add headers if we have a license request to pull from (for auth)
+    if (userInputs['license'] !== undefined && requests[userInputs['license']]) {
+        const headers = requests[userInputs['license']].headers;
+        const ua = headers['User-Agent'] || headers['user-agent'];
+        const cookie = headers['Cookie'] || headers['cookie'];
+        const referer = headers['Referer'] || headers['referer'];
+
+        if (ua) command += ` -H 'User-Agent: ${ua}'`;
+        if (cookie) command += ` -H 'Cookie: ${cookie}'`;
+        if (referer) command += ` -H 'Referer: ${referer}'`;
+    }
+
+    // Add keys from result box (format: KID:KEY)
+    const keys = resultText.split('\n').filter(line => line.includes(':'));
+    keys.forEach(key => {
+        // Clean the key line in case of extra text
+        const match = key.match(/([a-f0-9]{32}:[a-f0-9]{32})/i);
+        if (match) {
+            command += ` --key ${match[1]}`;
+        }
+    });
+
+    // Add common flags
+    command += ` -M format=mkv --save-name "DownloadedMovie"`;
+
+    document.getElementById('downloadCommand').value = command;
+}
+
+async function loadSettings() {
+    const settings = await chrome.storage.local.get(['binaryPath']);
+    if (settings.binaryPath) {
+        document.getElementById('binaryPath').value = settings.binaryPath;
+    }
+}
+
+function saveSettings() {
+    const binaryPath = document.getElementById('binaryPath').value;
+    chrome.storage.local.set({ binaryPath });
+    generateDownloadCommand();
 }
 
 function copyResult(){
@@ -109,12 +166,82 @@ async function initMain() {
         document.getElementById('ckResult').addEventListener("click", copyResult);
         return;
     }
-    if (psshs.length) {
+    // Show home screen if we have ANY useful data
+    if (psshs.length || requests.length || mpds.length) {
         document.getElementById('noEME').style.display = 'none';
         document.getElementById('home').style.display = 'grid';
         document.getElementById('guess').addEventListener("click", guess);
         document.getElementById('result').addEventListener("click", copyResult);
+        
+        // Command Generator Listeners
+        await loadSettings();
+        document.getElementById('binaryPath').addEventListener("input", saveSettings);
+        document.getElementById('copyCommand').addEventListener("click", function() {
+            const cmd = document.getElementById('downloadCommand');
+            cmd.select();
+            navigator.clipboard.writeText(cmd.value);
+            this.value = "Copied!";
+            setTimeout(() => { this.value = "Copy Command"; }, 2000);
+        });
+
+        // Regenerate command if inputs change
+        document.getElementById('mpd').addEventListener("change", generateDownloadCommand);
+        document.getElementById('license').addEventListener("change", generateDownloadCommand);
+
+        document.getElementById('clearAll').addEventListener("click", () => {
+            chrome.runtime.sendMessage({ type: "RESET" }, () => {
+                location.reload();
+            });
+        });
+
+        document.getElementById('refreshPage').addEventListener("click", () => {
+            chrome.runtime.sendMessage({ type: "RESET" }, async () => {
+                // Find the tab that isn't the popup itself
+                const tabs = await chrome.tabs.query({ active: true });
+                const videoTab = tabs.find(t => t.url && !t.url.includes('popup/main.html'));
+                
+                if (videoTab) {
+                    chrome.tabs.reload(videoTab.id);
+                    // Give it a moment then refresh the popup UI
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    alert("Please click inside your video tab first, then come back and click Refresh Page.");
+                }
+            });
+        });
+
+        // Auto-refresh the UI data every 2 seconds
+        setInterval(async () => {
+            const prevState = JSON.stringify(window.extensionState);
+            await refreshState();
+            const currState = JSON.stringify(window.extensionState);
+            
+            if (prevState !== currState) {
+                // Force UI reveal if data just arrived
+                if (document.getElementById('home').style.display === 'none' && (psshs.length || requests.length || mpds.length)) {
+                    location.reload(); 
+                    return;
+                }
+
+                if (document.getElementById('chooserContainer').style.display !== 'grid') {
+                    if (psshs.length && !document.getElementById('pssh').value) {
+                         document.getElementById('pssh').value = psshs[0];
+                    }
+                    if (requests.length && !document.getElementById('license').value) {
+                         document.getElementById('license').value = requests[0].url;
+                         userInputs['license'] = 0;
+                    }
+                    if (mpds.length && !document.getElementById('mpd').value) {
+                         document.getElementById('mpd').value = mpds[0];
+                         userInputs['mpd'] = 0;
+                    }
+                    generateDownloadCommand();
+                }
+            }
+        }, 2000);
+
         await autoSelect();
+        generateDownloadCommand();
     }
 }
 

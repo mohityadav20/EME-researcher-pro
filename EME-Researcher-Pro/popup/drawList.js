@@ -23,6 +23,12 @@ document.getElementById('mpdButton').addEventListener("click", () => {
     drawList(mpds, 'mpd');
 });
 
+document.getElementById('chooserBack').addEventListener("click", () => {
+    document.getElementById('chooserContainer').style.display='none';
+    document.getElementById('home').style.display='grid';
+    document.getElementById('toggleHistory').style.display='grid';
+});
+
 function writeListElement(items, outputVar, searchStr) {
     document.getElementById("items").innerHTML = '';
 
@@ -50,7 +56,9 @@ function drawList(items, outputVar) {
 
 function itemSelected(index, item, outputVar){
     userInputs[outputVar]=index;
-    document.getElementById(outputVar).value=item;
+    const el = document.getElementById(outputVar);
+    el.value=item;
+    el.dispatchEvent(new Event('change'));
     document.getElementById('chooserContainer').style.display='none';
     document.getElementById('home').style.display='grid';
     document.getElementById('toggleHistory').style.display='grid';
